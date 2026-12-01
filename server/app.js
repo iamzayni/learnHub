@@ -9,9 +9,40 @@ const { uploadsDir } = require('./middleware/upload');
 
 const app = express();
 
+// Render terminates TLS at its reverse proxy
+app.set('trust proxy', 1);
+
+function getAllowedOrigins() {
+  const raw = process.env.CLIENT_URL || '';
+  const parsed = raw
+    .split(',')
+    .map((origin) => origin.trim().replace(/\/+$/, ''))
+    .filter(Boolean);
+
+  if (parsed.length > 0) {
+    return parsed;
+  }
+
+  return process.env.NODE_ENV === 'production' ? [] : ['http://localhost:5173'];
+}
+
+const allowedOrigins = getAllowedOrigins();
+
 app.use(
   cors({
-    origin: process.env.CLIENT_URL || 'http://localhost:5173',
+    origin(origin, callback) {
+      // Allow requests without an Origin header (health checks, server-to-server, curl)
+      if (!origin) {
+        return callback(null, true);
+      }
+
+      const normalizedOrigin = origin.trim().replace(/\/+$/, '');
+      if (allowedOrigins.includes('*') || allowedOrigins.includes(normalizedOrigin)) {
+        return callback(null, true);
+      }
+
+      return callback(null, false);
+    },
     credentials: true,
   })
 );

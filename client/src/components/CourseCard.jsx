@@ -1,15 +1,17 @@
 import { Link } from 'react-router-dom';
 import { BookOpen, Users } from 'lucide-react';
+import { resolveAssetUrl } from '../services/api';
 
 export default function CourseCard({ course, progress }) {
   const lessonCount = course.lessons?.length || 0;
   const priceLabel = course.price > 0 ? `$${course.price}` : 'Free';
+  const thumbnailUrl = resolveAssetUrl(course.thumbnail);
 
   return (
     <article className="course-card">
-      {course.thumbnail ? (
+      {thumbnailUrl ? (
         <img
-          src={course.thumbnail}
+          src={thumbnailUrl}
           alt={`${course.title} thumbnail`}
           className="course-thumb"
           loading="lazy"

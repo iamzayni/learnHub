@@ -10,7 +10,7 @@ import {
   PlayCircle,
   Users,
 } from 'lucide-react';
-import { getErrorMessage } from '../services/api';
+import { getErrorMessage, resolveAssetUrl } from '../services/api';
 import { getCourseById } from '../services/courseService';
 import { enrollInCourse, updateLessonProgress } from '../services/enrollmentService';
 import { useAuth } from '../context/AuthContext';
@@ -248,7 +248,7 @@ export default function CourseDetailsPage() {
         <div>
           {course.thumbnail ? (
             <img
-              src={course.thumbnail}
+              src={resolveAssetUrl(course.thumbnail)}
               alt={`${course.title} preview`}
               className="course-thumb"
               style={{ borderRadius: 'var(--radius-md)' }}
@@ -436,7 +436,7 @@ export default function CourseDetailsPage() {
                   {/\.(mp4|webm|mov)$/i.test(activeLesson.fileUrl) ? (
                     <video
                       controls
-                      src={activeLesson.fileUrl}
+                      src={resolveAssetUrl(activeLesson.fileUrl)}
                       style={{
                         width: '100%',
                         borderRadius: 'var(--radius-sm)',
@@ -445,13 +445,13 @@ export default function CourseDetailsPage() {
                     />
                   ) : /\.(png|jpg|jpeg|webp)$/i.test(activeLesson.fileUrl) ? (
                     <img
-                      src={activeLesson.fileUrl}
+                      src={resolveAssetUrl(activeLesson.fileUrl)}
                       alt={activeLesson.fileName || activeLesson.title}
                       style={{ maxWidth: '100%', borderRadius: 'var(--radius-sm)' }}
                     />
                   ) : (
                     <a
-                      href={activeLesson.fileUrl}
+                      href={resolveAssetUrl(activeLesson.fileUrl)}
                       target="_blank"
                       rel="noreferrer"
                       className="btn btn-secondary"

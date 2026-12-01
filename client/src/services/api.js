@@ -1,6 +1,34 @@
 import axios from 'axios';
 
-const API_BASE_URL = import.meta.env.VITE_API_URL || '/api';
+function normalizeApiBaseUrl(rawUrl) {
+  const trimmed = typeof rawUrl === 'string' ? rawUrl.trim().replace(/\/+$/, '') : '';
+  if (!trimmed) return '/api';
+  if (trimmed === '/api' || trimmed.endsWith('/api')) return trimmed;
+  return `${trimmed}/api`;
+}
+
+function resolveBackendOrigin(apiBaseUrl) {
+  if (/^https?:\/\//i.test(apiBaseUrl)) {
+    try {
+      return new URL(apiBaseUrl).origin;
+    } catch {
+      return '';
+    }
+  }
+  return '';
+}
+
+const API_BASE_URL = normalizeApiBaseUrl(import.meta.env.VITE_API_URL);
+const BACKEND_ORIGIN = resolveBackendOrigin(API_BASE_URL);
+
+export function resolveAssetUrl(url) {
+  if (!url || typeof url !== 'string') return '';
+  const trimmed = url.trim();
+  if (!trimmed) return '';
+  if (/^(https?:|data:|blob:|\/\/)/i.test(trimmed)) return trimmed;
+  if (!BACKEND_ORIGIN) return trimmed;
+  return trimmed.startsWith('/') ? `${BACKEND_ORIGIN}${trimmed}` : `${BACKEND_ORIGIN}/${trimmed}`;
+}
 
 const api = axios.create({
   baseURL: API_BASE_URL,
