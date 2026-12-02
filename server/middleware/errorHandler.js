@@ -49,9 +49,9 @@ function errorHandler(err, _req, res, _next) {
   }
 
   const statusCode = err.statusCode || err.status || 500;
-  const isProduction = process.env.NODE_ENV === 'production';
+  const isProduction = process.env.NODE_ENV === 'production' || Boolean(process.env.VERCEL);
   const message =
-    statusCode >= 500 && isProduction
+    statusCode >= 500 && isProduction && !err.exposeSafe
       ? 'Internal server error'
       : err.message || 'Internal server error';
 

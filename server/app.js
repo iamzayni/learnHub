@@ -1,5 +1,7 @@
 const express = require('express');
 const cors = require('cors');
+const connectDB = require('./config/db');
+const { validateEnvironment, toSafeDatabaseError } = require('./config/env');
 const authRoutes = require('./routes/authRoutes');
 const courseRoutes = require('./routes/courseRoutes');
 const enrollmentRoutes = require('./routes/enrollmentRoutes');
@@ -9,7 +11,7 @@ const { uploadsDir } = require('./middleware/upload');
 
 const app = express();
 
-// Render terminates TLS at its reverse proxy
+// Render and Vercel terminate TLS at their reverse proxies
 app.set('trust proxy', 1);
 
 function getAllowedOrigins() {
@@ -23,7 +25,8 @@ function getAllowedOrigins() {
     return parsed;
   }
 
-  return process.env.NODE_ENV === 'production' ? [] : ['http://localhost:5173'];
+  const isProduction = process.env.NODE_ENV === 'production' || Boolean(process.env.VERCEL);
+  return isProduction ? [] : ['http://localhost:5173'];
 }
 
 const allowedOrigins = getAllowedOrigins();
@@ -54,9 +57,34 @@ app.get('/', (_req, res) => {
   res.json({ success: true, message: 'LearnHub API is running' });
 });
 
-app.get('/api/health', (_req, res) => {
-  res.json({ success: true, message: 'LearnHub API is running' });
+app.get('/api/health', async (_req, res) => {
+  try {
+    validateEnvironment();
+    await connectDB();
+    return res.json({ success: true, message: 'LearnHub API is running', dbConnected: true });
+  } catch (err) {
+    const safeErr = toSafeDatabaseError(err);
+    console.error('Health check failed:', err.message);
+    return res.status(500).json({
+      success: false,
+      message: safeErr.message,
+      dbConnected: false,
+    });
+  }
 });
+
+async function ensureDatabaseReady(_req, _res, next) {
+  try {
+    validateEnvironment();
+    await connectDB();
+    return next();
+  } catch (err) {
+    console.error('Database initialization error:', err.message);
+    return next(toSafeDatabaseError(err));
+  }
+}
+
+app.use(ensureDatabaseReady);
 
 app.use('/api/auth', authRoutes);
 app.use('/api/courses', courseRoutes);
