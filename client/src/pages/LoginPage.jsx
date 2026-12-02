@@ -6,12 +6,6 @@ import { useToast } from '../context/ToastContext';
 import { getErrorMessage } from '../services/api';
 import AlertBanner from '../components/AlertBanner';
 
-const DEMO_USERS = [
-  { label: 'Student Demo', email: 'student@learnhub.com', password: 'Password123!' },
-  { label: 'Instructor Demo', email: 'instructor@learnhub.com', password: 'Password123!' },
-  { label: 'Admin Demo', email: 'admin@learnhub.com', password: 'Password123!' },
-];
-
 export default function LoginPage() {
   const { login } = useAuth();
   const { addToast } = useToast();
@@ -117,34 +111,6 @@ export default function LoginPage() {
             {submitting ? 'Signing in...' : 'Log In'}
           </button>
         </form>
-
-        <div
-          style={{
-            marginTop: '1.5rem',
-            paddingTop: '1.15rem',
-            borderTop: '1px solid var(--border-light)',
-          }}
-        >
-          <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)', marginBottom: '0.5rem' }}>
-            Quick fill seeded demo accounts:
-          </p>
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem' }}>
-            {DEMO_USERS.map((demo) => (
-              <button
-                key={demo.label}
-                type="button"
-                className="btn btn-secondary btn-sm"
-                onClick={() => {
-                  setEmail(demo.email);
-                  setPassword(demo.password);
-                  setError('');
-                }}
-              >
-                {demo.label}
-              </button>
-            ))}
-          </div>
-        </div>
 
         <p style={{ marginTop: '1.25rem', marginBottom: 0, fontSize: '0.92rem' }}>
           New to LearnHub? <Link to="/register">Create an account</Link>
