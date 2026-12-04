@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Search } from 'lucide-react';
+import { BookOpen, Search } from 'lucide-react';
 import { getErrorMessage } from '../services/api';
 import { getCourses } from '../services/courseService';
 import CourseCard from '../components/CourseCard';
@@ -25,12 +25,14 @@ export default function CoursesPage() {
   const [search, setSearch] = useState('');
   const [category, setCategory] = useState('All');
   const [level, setLevel] = useState('All');
+  const [hasActiveFilters, setHasActiveFilters] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
-  const fetchCourses = useCallback(async (params) => {
+  const fetchCourses = useCallback(async (params = {}) => {
     setLoading(true);
     setError('');
+    setHasActiveFilters(Boolean(params.search || params.category || params.level));
     try {
       const res = await getCourses(params);
       setCourses(res.data.courses || []);
@@ -135,16 +137,24 @@ export default function CoursesPage() {
       {loading ? (
         <LoadingState message="Loading courses..." />
       ) : courses.length === 0 ? (
-        <EmptyState
-          icon={Search}
-          title="No courses found"
-          description="No courses matched your current filters. Try resetting or searching another keyword."
-          action={
-            <button type="button" className="btn btn-secondary btn-sm" onClick={handleReset}>
-              Reset Filters
-            </button>
-          }
-        />
+        hasActiveFilters ? (
+          <EmptyState
+            icon={Search}
+            title="No courses found"
+            description="No courses matched your current filters. Try resetting or searching another keyword."
+            action={
+              <button type="button" className="btn btn-secondary btn-sm" onClick={handleReset}>
+                Reset Filters
+              </button>
+            }
+          />
+        ) : (
+          <EmptyState
+            icon={BookOpen}
+            title="No published courses yet"
+            description="Courses created by instructors will appear here as soon as they are published."
+          />
+        )
       ) : (
         <>
           <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem', marginBottom: '1rem' }}>
